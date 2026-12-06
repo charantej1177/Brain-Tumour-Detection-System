@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-Powered Full-Stack Brain Tumour Detection & Multi-class MRI Classification System">
+    <title>NeuroScan AI - Brain Tumour Detection System</title>
+    
+    <!-- Google Fonts & Chart.js -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="navbar">
+        <div class="nav-brand">
+            <div class="brand-icon">🧠</div>
+            <div>
+                <div>NeuroScan <span style="color: var(--primary);">AI</span></div>
+            </div>
+            <span class="brand-badge">v2.4 Clinical CNN</span>
+        </div>
+
+        <div class="nav-controls">
+            <div class="status-pill">
+                <span class="dot-green"></span>
+                <span>Keras Model Ready (4-Class)</span>
+            </div>
+
+            <div class="user-profile" id="user-profile-badge">
+                <div class="avatar" id="user-avatar-initial">D</div>
+                <div class="user-info">
+                    <div class="user-name" id="user-display-name">Dr. Sarah Smith</div>
+                    <div class="user-role" id="user-display-role">Doctor</div>
+                </div>
+            </div>
+
+            <button class="btn btn-secondary btn-sm" id="btn-auth-action" onclick="openAuthModal()">
+                Sign In
+            </button>
+        </div>
+    </header>
+
+    <!-- DASHBOARD LAYOUT -->
+    <div class="app-container">
+        
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <a class="nav-link active" onclick="switchTab('scan')" id="nav-scan">
+                <span class="nav-icon">🔬</span>
+                <span>Scan & Analyze</span>
+            </a>
+            <a class="nav-link" onclick="switchTab('history')" id="nav-history">
+                <span class="nav-icon">📋</span>
+                <span>Patient History</span>
+            </a>
+            <a class="nav-link" onclick="switchTab('analytics')" id="nav-analytics">
+                <span class="nav-icon">📊</span>
+                <span>Model Analytics</span>
+            </a>
+            <a class="nav-link" onclick="switchTab('admin')" id="nav-admin" style="display: none;">
+                <span class="nav-icon">🛡️</span>
+                <span>Admin Portal</span>
+            </a>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="main-content">
+
+            <!-- TAB 1: SCAN & ANALYZE -->
+            <div class="tab-content active" id="tab-scan">
+                <div class="page-header">
+                    <h1 class="page-title">MRI Scan Tumour Classifier</h1>
+                    <p class="page-subtitle">Upload brain MRI scan or select sample scan to perform OpenCV image preprocessing and CNN multi-class inference.</p>
+                </div>
+
+                <!-- QUICK DEMO SAMPLES -->
+                <div class="sample-bar">
+                    <div class="sample-title">Quick Try: Pre-loaded Demo MRI Scans</div>
+                    <div class="sample-buttons" id="sample-buttons-container">
+                        <button class="sample-btn" onclick="loadSampleScan('glioma')">
+                            <span>🧠</span> Glioma Tumour
+                        </button>
+                        <button class="sample-btn" onclick="loadSampleScan('meningioma')">
+                            <span>🧠</span> Meningioma Tumour
+                        </button>
+                        <button class="sample-btn" onclick="loadSampleScan('pituitary')">
+                            <span>🧠</span> Pituitary Tumour
+                        </button>
+                        <button class="sample-btn" onclick="loadSampleScan('notumor')">
+                            <span>✅</span> No Tumour (Normal)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <!-- INPUT CARD -->
+                    <div class="card">
+                        <div class="card-title">
+                            <span>1. Upload MRI Image</span>
+                            <span id="selected-file-name" style="font-size: 12px; color: var(--primary); font-weight: normal;"></span>
+                        </div>
+
+                        <form id="scan-upload-form" onsubmit="handleScanSubmit(event)">
+                            <div class="dropzone" id="upload-dropzone" onclick="document.getElementById('mri-file-input').click()">
+                                <div class="dropzone-icon">📁</div>
+                                <div class="dropzone-text">Click or Drag & Drop MRI Image</div>
+                                <div class="dropzone-subtext">Supports PNG, JPG, JPEG (Grayscale/RGB MRI Scans)</div>
+                                <input type="file" id="mri-file-input" class="file-input" accept="image/*" onchange="handleFileSelect(this)">
+                            </div>
+
+                            <input type="hidden" id="selected-sample-name" value="">
+
+                            <div style="margin-top: 20px;">
+                                <div class="card-title" style="margin-bottom: 12px; font-size: 14px;">2. Patient & Clinical Metadata</div>
+                                <div class="grid-2">
+                                    <div class="form-group">
+                                        <label class="form-label">Patient ID</label>
+                                        <input type="text" id="patient_id" class="form-control" placeholder="e.g. PAT-88301">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Patient Name</label>
+                                        <input type="text" id="patient_name" class="form-control" placeholder="e.g. John Doe">
+                                    </div>
+                                </div>
+                                <div class="grid-2">
+                                    <div class="form-group">
+                                        <label class="form-label">Age</label>
+                                        <input type="number" id="patient_age" class="form-control" placeholder="e.g. 48" min="1" max="120">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Gender</label>
+                                        <select id="patient_gender" class="form-control">
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Radiologist / Doctor Notes</label>
+                                    <textarea id="doctor_notes" class="form-control" placeholder="Enter clinical observation notes..."></textarea>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;" id="btn-run-inference">
+                                <span>⚡</span> Run Neural Network Diagnosis
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- RESULT VISUALIZATION CARD -->
+                    <div class="card" id="result-card" style="opacity: 0.7;">
+                        <div class="card-title">
+                            <span>Diagnostic Outcome & Feature Map</span>
+                            <span class="badge badge-info" id="result-status-badge">Awaiting Input</span>
+                        </div>
+
+                        <div id="result-empty-state" style="text-align: center; padding: 60px 20px; color: var(--text-muted);">
+                            <div style="font-size: 48px; margin-bottom: 15px;">🧠</div>
+                            <h3>No Analysis Selected</h3>
+                            <p style="font-size: 13px; margin-top: 6px;">Upload an MRI file or select a sample scan above and click "Run Neural Network Diagnosis".</p>
+                        </div>
+
+                        <div id="result-active-state" style="display: none;">
+                            <!-- Result Banner -->
+                            <div class="result-banner" id="result-banner-box">
+                                <div>
+                                    <div class="result-class-name" id="res-class-label">Glioma Tumour</div>
+                                    <div class="result-sub" id="res-patient-sub">Patient: PAT-90821</div>
+                                </div>
+                                <div class="confidence-gauge">
+                                    <div class="confidence-val" id="res-confidence-val">98.4%</div>
+                                    <div class="confidence-lbl">Model Confidence</div>
+                                </div>
+                            </div>
+
+                            <!-- Image View Toggle -->
+                            <div class="scan-view-header">
+                                <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Scan Visualization Layer</span>
+                                <div class="view-toggle">
+                                    <button class="toggle-btn active" onclick="toggleScanView('heatmap')" id="btn-view-heatmap">Grad-CAM Heatmap</button>
+                                    <button class="toggle-btn" onclick="toggleScanView('prep')" id="btn-view-prep">OpenCV Filtered</button>
+                                    <button class="toggle-btn" onclick="toggleScanView('orig')" id="btn-view-orig">Original MRI</button>
+                                </div>
+                            </div>
+
+                            <!-- Scan Frame -->
+                            <div class="scan-display-frame">
+                                <img id="scan-view-img" src="" alt="MRI Visualization">
+                            </div>
+
+                            <!-- Probability Bars -->
+                            <div style="margin-top: 20px;">
+                                <div style="font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px;">
+                                    Multiclass Probability Distribution
+                                </div>
+                                <div id="probability-bars-container">
+                                    <!-- Dynamic bars populated by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                                <a id="btn-download-report" href="#" target="_blank" class="btn btn-primary" style="flex: 1;">
+                                    📄 Export PDF Diagnostic Report
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PATIENT HISTORY -->
+            <div class="tab-content" id="tab-history">
+                <div class="page-header">
+                    <h1 class="page-title">Patient Scan Records & History</h1>
+                    <p class="page-subtitle">Searchable database log of past MRI scans, classifications, and diagnostic notes.</p>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <input type="text" id="history-search-input" class="form-control" placeholder="Search patient name or ID..." style="max-width: 300px;" onkeyup="loadHistoryData()">
+                        <select id="history-class-filter" class="form-control" style="max-width: 200px;" onchange="loadHistoryData()">
+                            <option value="">All Classification Categories</option>
+                            <option value="glioma">Glioma Tumour</option>
+                            <option value="meningioma">Meningioma Tumour</option>
+                            <option value="pituitary">Pituitary Tumour</option>
+                            <option value="notumor">No Tumour (Normal)</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="loadHistoryData()">🔄 Refresh</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Patient ID</th>
+                                    <th>Patient Name</th>
+                                    <th>Age / Gender</th>
+                                    <th>Classification Result</th>
+                                    <th>Confidence</th>
+                                    <th>Date Recorded</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: MODEL ANALYTICS -->
+            <div class="tab-content" id="tab-analytics">
+                <div class="page-header">
+                    <h1 class="page-title">Model Analytics & System Performance</h1>
+                    <p class="page-subtitle">Deep learning performance metrics, category distribution, and confusion matrix overview.</p>
+                </div>
+
+                <div class="grid-4" style="margin-bottom: 25px;">
+                    <div class="stat-card">
+                        <div class="stat-icon icon-blue">📋</div>
+                        <div>
+                            <div class="stat-val" id="stat-total-scans">0</div>
+                            <div class="stat-lbl">Total Processed Scans</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-red">⚠️</div>
+                        <div>
+                            <div class="stat-val" id="stat-tumour-scans">0</div>
+                            <div class="stat-lbl">Tumours Identified</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-green">✅</div>
+                        <div>
+                            <div class="stat-val" id="stat-normal-scans">0</div>
+                            <div class="stat-lbl">Normal Scans</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-purple">🎯</div>
+                        <div>
+                            <div class="stat-val" id="stat-model-acc">96.8%</div>
+                            <div class="stat-lbl">Model Validation Accuracy</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom: 25px;">
+                    <div class="card">
+                        <div class="card-title">Tumour Category Breakdown</div>
+                        <div style="height: 280px; position: relative;">
+                            <canvas id="chart-class-distribution"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">CNN Training Accuracy & Loss Curves</div>
+                        <div style="text-align: center;">
+                            <img src="/static/images/model_performance.png" alt="Training Curves" style="max-width: 100%; height: 260px; object-fit: contain; border-radius: 8px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: ADMIN PORTAL -->
+            <div class="tab-content" id="tab-admin">
+                <div class="page-header">
+                    <h1 class="page-title">Admin Management Portal</h1>
+                    <p class="page-subtitle">User account control, system audit logs, and security controls.</p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">
+                            <span>Authorized Doctor & Admin Accounts</span>
+                            <button class="btn btn-primary btn-sm" onclick="openRegisterModal()">+ Add Doctor</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Username</th>
+                                        <th>Full Name</th>
+                                        <th>Role</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-users-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">System Audit Log Feed</div>
+                        <div class="table-responsive" style="max-height: 350px;">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>User</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-logs-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- AUTH MODAL (LOGIN / REGISTER) -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title" id="auth-modal-title">Doctor & Admin Sign In</div>
+                <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                <div id="auth-error-msg" style="display: none; color: var(--danger); font-size: 13px; margin-bottom: 12px; padding: 8px; background: var(--danger-bg); border-radius: 4px;"></div>
+
+                <div class="form-group" id="group-fullname" style="display: none;">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="auth_fullname" class="form-control" placeholder="Dr. Jane Doe">
+                </div>
+
+                <div class="form-group" id="group-email" style="display: none;">
+                    <label class="form-label">Hospital Email</label>
+                    <input type="email" id="auth_email" class="form-control" placeholder="jane@hospital.org">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="auth_username" class="form-control" placeholder="Enter username" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="auth_password" class="form-control" placeholder="Enter password" required>
+                </div>
+
+                <div class="form-group" id="group-role" style="display: none;">
+                    <label class="form-label">Account Role</label>
+                    <select id="auth_role" class="form-control">
+                        <option value="doctor">Doctor / Neuro-Oncologist</option>
+                        <option value="admin">System Administrator</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px;" id="auth-submit-btn">
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DETAIL RECORD MODAL -->
+    <div class="modal-overlay" id="detail-modal">
+        <div class="modal-box" style="max-width: 750px;">
+            <div class="modal-header">
+                <div class="modal-title" id="detail-modal-title">Patient Diagnostic Record</div>
+                <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div id="detail-modal-content">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

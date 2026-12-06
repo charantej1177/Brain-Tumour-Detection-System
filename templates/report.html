@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Tumour MRI Analysis Report - {{ record.patient_id }}</title>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --bg-light: #f8fafc;
+            --danger: #dc2626;
+            --success: #16a34a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: var(--text-dark);
+            background: #fff;
+            margin: 0;
+            padding: 40px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .report-card {
+            max-width: 850px;
+            margin: 0 auto;
+            border: 1px solid var(--border);
+            padding: 35px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .logo-block {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .title-block h1 {
+            margin: 0;
+            font-size: 20px;
+            color: var(--primary-dark);
+            letter-spacing: -0.5px;
+        }
+
+        .title-block p {
+            margin: 2px 0 0;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .meta-info {
+            text-align: right;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary-dark);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+            margin: 25px 0 15px;
+        }
+
+        .patient-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .info-item span {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .diagnosis-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .banner-tumour {
+            background: #fef2f2;
+            border-left: 5px solid var(--danger);
+            color: #991b1b;
+        }
+
+        .banner-normal {
+            background: #f0fdf4;
+            border-left: 5px solid var(--success);
+            color: #166534;
+        }
+
+        .diag-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .diag-subtitle {
+            font-size: 13px;
+            margin: 2px 0 0;
+            opacity: 0.85;
+        }
+
+        .score-pill {
+            background: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+        }
+
+        .scans-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .scan-box {
+            text-align: center;
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: 6px;
+            background: #fff;
+        }
+
+        .scan-box img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .scan-box p {
+            margin: 8px 0 0;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .prob-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+        .prob-table th, .prob-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .prob-table th {
+            background: var(--bg-light);
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .bar-bg {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .notes-box {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 6px;
+            min-height: 70px;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .footer-signatures {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .sig-block {
+            text-align: center;
+            width: 200px;
+        }
+
+        .sig-line {
+            border-bottom: 1px solid var(--text-dark);
+            margin-bottom: 6px;
+            height: 40px;
+        }
+
+        .sig-block p {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .print-actions {
+            max-width: 850px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-print {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-print:hover {
+            background: var(--primary-dark);
+        }
+
+        @media print {
+            .print-actions { display: none; }
+            body { padding: 0; }
+            .report-card { border: none; box-shadow: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="print-actions">
+        <button class="btn-print" onclick="window.print()">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            Print / Save as PDF
+        </button>
+    </div>
+
+    <div class="report-card">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-block">
+                <div class="logo-icon">🧠</div>
+                <div class="title-block">
+                    <h1>NEURO-SCAN AI DIAGNOSTICS</h1>
+                    <p>AI-Powered Automated Brain Tumour Detection System</p>
+                </div>
+            </div>
+            <div class="meta-info">
+                <div><strong>Report ID:</strong> RPT-{{ record.id }}</div>
+                <div><strong>Scan Date:</strong> {{ record.created_at }}</div>
+                <div><strong>Generated:</strong> {{ now }}</div>
+            </div>
+        </div>
+
+        <!-- Patient Info -->
+        <div class="section-title">Patient Demographics</div>
+        <div class="patient-grid">
+            <div class="info-item">
+                <label>Patient ID</label>
+                <span>{{ record.patient_id }}</span>
+            </div>
+            <div class="info-item">
+                <label>Full Name</label>
+                <span>{{ record.patient_name }}</span>
+            </div>
+            <div class="info-item">
+                <label>Age / Gender</label>
+                <span>{{ record.patient_age or 'N/A' }} yrs / {{ record.patient_gender or 'N/A' }}</span>
+            </div>
+            <div class="info-item">
+                <label>Attending Physician</label>
+                <span>{{ doctor_name }}</span>
+            </div>
+        </div>
+
+        <!-- Diagnosis Result Banner -->
+        <div class="section-title">AI Classification Outcome</div>
+        <div class="diagnosis-banner {{ 'banner-tumour' if record.is_tumour else 'banner-normal' }}">
+            <div>
+                <div class="diag-title">
+                    {{ 'TUMOUR DETECTED: ' + record.class_label if record.is_tumour else 'NO TUMOUR DETECTED (NORMAL)' }}
+                </div>
+                <div class="diag-subtitle">
+                    Automated deep neural network analysis (MobileNetV2 CNN Architecture)
+                </div>
+            </div>
+            <div class="score-pill">
+                {{ record.confidence_percent }}% Confidence
+            </div>
+        </div>
+
+        <!-- Scans Visual Grid -->
+        <div class="section-title">MRI Scan & Visual Feature Map</div>
+        <div class="scans-container">
+            <div class="scan-box">
+                <img src="/static/uploads/{{ record.image_filename }}" alt="Original MRI">
+                <p>1. Original MRI Input</p>
+            </div>
+            <div class="scan-box">
+                <img src="/static/uploads/{{ record.preprocessed_filename }}" alt="Preprocessed Scan">
+                <p>2. OpenCV CLAHE Filter</p>
+            </div>
+            <div class="scan-box">
+                <img src="/static/heatmaps/{{ record.heatmap_filename }}" alt="Grad-CAM Heatmap">
+                <p>3. Grad-CAM Activation Map</p>
+            </div>
+        </div>
+
+        <!-- Category Probability Breakdown -->
+        <div class="section-title">Multiclass Classification Probability</div>
+        <table class="prob-table">
+            <thead>
+                <tr>
+                    <th>Classification Category</th>
+                    <th style="width: 40%;">Probability Bar</th>
+                    <th style="text-align: right;">Confidence</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cls_name, prob in record.probabilities.items() %}
+                <tr style="{{ 'font-weight: bold; background: #f1f5f9;' if cls_name == record.predicted_class else '' }}">
+                    <td>
+                        {{ 'Glioma Tumour' if cls_name == 'glioma' else ('Meningioma Tumour' if cls_name == 'meningioma' else ('Pituitary Tumour' if cls_name == 'pituitary' else 'No Tumour (Normal)')) }}
+                        {% if cls_name == record.predicted_class %}
+                        <span style="font-size: 10px; color: var(--primary); margin-left: 5px;">[PREDICTED]</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: {{ (prob * 100)|round(1) }}%;"></div>
+                        </div>
+                    </td>
+                    <td style="text-align: right;">{{ (prob * 100)|round(2) }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Doctor Notes -->
+        <div class="section-title">Radiologist / Clinical Doctor Notes</div>
+        <div class="notes-box">
+            {{ record.doctor_notes if record.doctor_notes else 'No clinical notes recorded.' }}
+        </div>
+
+        <!-- Sign-off -->
+        <div class="footer-signatures">
+            <div class="sig-block">
+                <div class="sig-line"></div>
+                <p><strong>{{ doctor_name }}</strong></p>
+                <p>Authorized Neuro-Oncologist</p>
+            </div>
+            <div class="sig-block">
+                <div class="sig-line"></div>
+                <p><strong>AI Medical Officer</strong></p>
+                <p>Model Verification Sign-off</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
